@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muhammad Memoon | Unity Game Developer</title>
+<meta name="description" content="Explore Muhammad Memoon’s Unity games for mobile and PC, gameplay videos, technical skills and experience.">
+<meta name="theme-color" content="#090721">
+<link rel="preload" href="assets/hero.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="data/projects.js"></script>
+<script defer src="data/experience.js"></script>
+<script defer src="site.js"></script>
+</head>
+<body>
+<header>
+ <a class="brand" href="#home"><svg viewBox="0 0 100 66" fill="currentColor" aria-hidden="true"><path d="M56 3a30 30 0 1 0 20 44A27 27 0 0 1 56 3"/><ellipse cx="50" cy="33" rx="49" ry="10" stroke="currentColor" stroke-width="4" fill="none" transform="rotate(-25 50 33)"/><path d="M68 1l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/></svg>MEMOON</a>
+ <button id="menu" aria-controls="links" aria-expanded="false">Menu</button>
+ <nav id="links"><a href="#about">About</a><a href="#experience">Experience</a><a href="#games">Games</a><a href="#skills">Skills</a><a class="outline" href="#contact">Contact</a></nav>
+</header>
+<main>
+<section id="home">
+ <div class="scene" aria-hidden="true"><img src="assets/hero.webp" alt="" fetchpriority="high"><i class="piece flag"></i><i class="piece robot"></i></div>
+ <div class="wrap"><h1>Muhammad<br>Memoon</h1><strong>Unity Game Developer</strong>
+ <p>I build games for mobile and PC.</p>
+ <a class="cta" href="#games">View games <span>→</span></a><button class="cv">Résumé</button></div>
+</section>
+<section id="about"><div class="wrap split">
+ <img class="art float" src="assets/about.webp" alt="Astronaut tethered to a satellite">
+ <div><h2>About me</h2><p>I’m a Unity developer who likes figuring out what makes a game feel right, from timing a shot on goal to reeling in a fish.</p>
+ <p>I work on gameplay systems, UI and performance. I also teach programming at coding camps.</p></div>
+</div></section>
+<section id="experience"><div class="wrap split">
+ <div><h2>Experience</h2><img class="art launch" src="assets/rocket.webp" alt=""></div>
+ <div id="timeline"></div>
+</div></section>
+<section id="games"><div class="wrap"><h2>Featured games</h2><div id="features"></div></div></section>
+<section id="projects"><div class="wrap"><h2>All projects</h2>
+ <div id="filters" role="group" aria-label="Filter by category"></div>
+ <div id="gallery" aria-live="polite"></div><button id="more" class="outline">Load more</button>
+</div></section>
+<section id="skills"><div class="wrap split">
+ <div><h2>Technical skills</h2>
+ <dl><dt>Gameplay</dt><dd>Player controls, game mechanics and state management.</dd>
+ <dt>UI</dt><dd>Menus, heads-up displays and player feedback.</dd>
+ <dt>Optimization</dt><dd>Profiling, memory management and frame rate tuning.</dd></dl></div>
+ <div class="orbit"><div class="moon"></div><i></i><i></i><i></i><b>Unity</b><b>C#</b><b>C++</b></div>
+</div></section>
+</main>
+<footer id="contact"><div class="scene" aria-hidden="true"><img src="assets/contact.webp" alt=""><i class="piece dish"></i><i class="beacon"></i></div>
+ <div class="wrap"><h2>Let’s talk</h2><p>Have a game idea or a project in mind?<br>I’d love to hear from you.</p>
+ <a href="mailto:memoonch@gmail.com">memoonch@gmail.com</a>
+ <a href="https://github.com/memoonch">GitHub</a>
+ <a href="https://www.linkedin.com/in/muhammad-memoon-459279268/">LinkedIn</a>
+ <button class="cv">Résumé</button>
+ <small>© Muhammad Memoon · Unity Game Developer</small></div>
+</footer>
+<dialog aria-labelledby="modal-title"><button id="close" aria-label="Close">×</button><div id="details"></div></dialog>
+</body></html>
