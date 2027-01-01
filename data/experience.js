@@ -8,4 +8,3 @@ const experience = [
     description: "I mentor new programmers at part-time coding camps, helping them break down problems and debug their code."
   }
 ];
-
