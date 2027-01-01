@@ -1,17 +1,18 @@
 # Muhammad Memoon · Game development portfolio
 
-Open index.html in your browser. The site has no build step or runtime dependencies.
-For GitHub Pages select main and / (root) under Settings → Pages.
+Open index.html directly. GitHub Pages serves main from the repository root.
 
-## Add a game
-Copy one object in data/projects.js inside the array, separated by a comma.
-Give it a unique id, title, description, category, image path, link and link label.
-Save your thumbnail in assets/ and set image to its relative path.
-Use featured: true for a large showcase. Other games appear first in the gallery.
-Filters, pagination and the résumé update automatically. Optional details appear in the project dialog.
+## Add a project
+Copy an object inside data/projects.js and separate entries with commas.
+The title, description, category, link and label appear on the site.
+Set featured to true to include it in the carousel. Set published to true for the Published filter.
+Optional type values such as Professional or Personal create filters automatically.
+Use contributions: ["First item", "Second item"] for verified personal contributions.
+Leave image empty until you have your screenshot. Save it under assets/ and set image to "assets/your-file.webp". Use forward slashes and exact capitalization.
+The old lunar illustrations are unused.
 
-## Add a role
-Copy one entry in data/experience.js. Set role and description, optionally company and dates.
-Order entries newest first. The timeline and printable résumé use the same list.
+## Add experience
+Copy an entry in data/experience.js. Enter role and description, plus optional company and dates strings. Use icon "laptop" or "pad". Entries display in file order.
 
-The illustrations are portfolio artwork. Store and video links lead to the games and gameplay recordings.
+Replace Muhammad-Memoon-CV.pdf to update the separate downloadable CV.
+Preview locally, then commit and push to main.

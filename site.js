@@ -1,114 +1,117 @@
-const $ = selector => document.querySelector(selector);
-const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-const roles = experience.map(item => `
-  <article><h3>${escapeText(item.role)}</h3>
-  <strong>${[item.company,item.dates].filter(Boolean).map(escapeText).join(' · ')}</strong>
-  <p>${escapeText(item.description)}</p></article>`).join('');
-$('#timeline').innerHTML = roles;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+$('#roles').innerHTML = experience.map(job => `
+  <article><svg aria-hidden="true"><use href="#${job.icon || 'pad'}"/></svg>
+  <div><h3>${esc(job.role)}</h3>
+  <small>${[job.company,job.dates].filter(Boolean).map(esc).join(' · ')}</small>
+  ${esc(job.description)}</div></article>`).join('');
 
-const dialog = $('dialog');
-function show(html) {
-  $('#details').innerHTML = html;
-  dialog.showModal();
-  dialog.scrollTop = 0;
+function details(p) {
+  const bullets = p.contributions?.length
+    ? '<h4>My contributions</h4><ul>'+p.contributions.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>' : '';
+  return `<div><h3>${esc(p.title)}</h3><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.label)} ↗</a></div>
+  <div><p>${esc(p.description)}</p>${bullets}</div>`;
 }
-$('#close').onclick = () => dialog.close();
-dialog.onclick = e => {
-  const box = dialog.getBoundingClientRect();
-  if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) dialog.close();
-};
-document.querySelectorAll('.cv').forEach(button => button.onclick = () => {
-  show(`<h2 id="modal-title">Muhammad Memoon</h2>
-    <strong>Unity Game Developer</strong><p>memoonch@gmail.com · github.com/memoonch</p>
-    ${roles}<h3>Education</h3><p>BS Software Engineering · HITEC University, Taxila</p>
-    <h3>Tools</h3><p>Unity 2D and 3D · C# · C++</p>
-    <h3>Games</h3><p>${projects.map(p=>escapeText(p.title)).join(' · ')}</p>
-    <button class="cta" id="print">Print / Save PDF</button>`);
-  $('#print').onclick = () => window.print();
-});
+function card(p) {
+  const button=document.createElement('button');
+  button.className='card';
+  const media=p.image ? '<img src="'+esc(p.image)+'" alt="" loading="lazy">' :
+    '<span class="empty" aria-hidden="true">Screenshot pending</span>';
+  button.innerHTML=media+'<strong>'+esc(p.title)+'</strong><span class="tag">'+esc(p.category)+'</span>';
+  return button;
+}
 
-function projectInfo(p) {
-  return `<div class="tags"><span>Unity</span><span>${escapeText(p.category)}</span></div>
-    <p>${escapeText(p.description)}</p>
-    <a class="external" target="_blank" rel="noopener" href="${escapeText(p.link)}">${escapeText(p.label)} ↗</a>`;
+const featured=projects.filter(p=>p.featured);
+const mobile=matchMedia('(max-width:700px)');
+let start=0, selected=featured[0];
+function showFeature(p) {
+  selected=p;
+  const box=$('#detail');
+  box.hidden=!p;
+  box.innerHTML=p?details(p)+'<button aria-label="Collapse details">×</button>':'';
+  if(p) box.lastChild.onclick=()=>showFeature(null);
+  for(const btn of $('#featured').children)
+    btn.setAttribute('aria-expanded',btn.project===p);
 }
-function artwork(p) {
-  return `<img loading="lazy" src="${escapeText(p.image)}" alt="">`;
+function drawFeatures(){
+  $('#games').hidden=!featured.length;
+  const size=Math.min(mobile.matches?1:2,featured.length);
+  $('#controls').hidden=featured.length<=size;
+  $('#featured').replaceChildren();
+  for(let j=0;j<size;j++){
+    const p=featured[(start+j)%featured.length];
+    const btn=card(p);
+    btn.project=p;
+    btn.setAttribute('aria-controls','detail');
+    btn.onclick=()=>showFeature(selected===p?null:p);
+    $('#featured').append(btn);
+  }
+  showFeature(featured[start]);
 }
-const featured = projects.filter(p=>p.featured);
-$('#features').innerHTML = featured.map(p=>`
-  <article class="split">
-    <button class="art" data-id="${escapeText(p.id)}" aria-label="About ${escapeText(p.title)}">${artwork(p)}</button>
-    <div><h3>${escapeText(p.title)}</h3>${projectInfo(p)}</div>
-  </article>`).join('');
-$('#games').hidden = !featured.length;
-if (!featured.length) document.querySelectorAll('[href="#games"]').forEach(a=>a.href='#projects');
+function advance(delta){
+  start=(start+delta+featured.length)%featured.length;
+  drawFeatures();
+}
+$('#controls').firstElementChild.onclick=()=>advance(-1);
+$('#controls').lastElementChild.onclick=()=>advance(1);
+mobile.addEventListener('change',drawFeatures);
+drawFeatures();
+if(!featured.length) $('nav a[href="#games"]').href='#all';
 
-const catalog = [...projects.filter(p=>!p.featured), ...featured];
-let limit = 4;
-let category = 'All';
-function render() {
-  const filtered = catalog.filter(p=>category==='All'||category===p.category);
-  $('#gallery').innerHTML = filtered.slice(0,limit).map(p=>`
-    <button class="card" data-id="${escapeText(p.id)}">${artwork(p)}${escapeText(p.title)}</button>`).join('');
-  $('#more').hidden = limit >= filtered.length;
+const filters=new Map([['All',()=>true],['Published',p=>p.published]]);
+for(const p of projects) for(const name of [p.type,p.category])
+  if(name&&!filters.has(name)) filters.set(name,item=>item.category===name||item.type===name);
+const catalog=[...projects.filter(p=>!p.featured),...featured];
+function filter(button,test){
+  for(const b of $('#filters').children)b.setAttribute('aria-pressed',b===button);
+  const gallery=$('#gallery');
+  gallery.replaceChildren();
+  for(const p of catalog.filter(test)){
+    const btn=card(p);
+    btn.setAttribute('aria-expanded',false);
+    btn.onclick=()=>{
+      const open=btn.getAttribute('aria-expanded')==='true';
+      gallery.querySelector('.panel')?.remove();
+      gallery.querySelector('[aria-expanded=true]')?.setAttribute('aria-expanded',false);
+      if(open)return;
+      btn.setAttribute('aria-expanded',true);
+      const panel=document.createElement('div');
+      panel.className='panel';
+      panel.innerHTML=details(p)+'<button aria-label="Collapse details">×</button>';
+      panel.lastChild.onclick=()=>{btn.click();btn.focus({preventScroll:true})};
+      const columns=getComputedStyle(gallery).gridTemplateColumns.split(' ').length;
+      const row=Math.floor([...gallery.children].indexOf(btn)/columns);
+      gallery.insertBefore(panel,gallery.children[(row+1)*columns]||null);
+      panel.scrollIntoView({block:'nearest'});
+    };
+    gallery.append(btn);
+  }
 }
-for (const name of new Set(['All',...projects.map(p=>p.category)])) {
-  const button = document.createElement('button');
-  button.textContent = name;
-  button.setAttribute('aria-pressed',name===category);
-  button.onclick = () => {
-    $('#filters [aria-pressed=true]').setAttribute('aria-pressed',false);
-    button.setAttribute('aria-pressed',true);
-    category = name;
-    limit = 4;
-    render();
-  };
-  $('#filters').append(button);
+for(const [name,test] of filters){
+  const b=document.createElement('button');
+  b.textContent=name;
+  b.onclick=()=>filter(b,test);
+  $('#filters').append(b);
 }
-$('#more').onclick = () => {
-  const next = limit;
-  limit += 4;
-  render();
-  $('#gallery').children[next]?.focus({preventScroll:true});
-};
-render();
-$('main').onclick = event => {
-  const button = event.target.closest('[data-id]');
-  if (!button) return;
-  const p = projects.find(item=>item.id===button.dataset.id);
-  show(`${artwork(p)}<h2 id="modal-title">${escapeText(p.title)}</h2>
-    ${p.details?'<p>'+escapeText(p.details)+'</p>':''}${projectInfo(p)}`);
-};
-
-function toggleMenu(open) {
+$('#filters').firstChild.click();
+function menu(open){
   $('#menu').setAttribute('aria-expanded',open);
   $('nav').classList.toggle('open',open);
 }
-$('#menu').onclick = () => toggleMenu(!$('nav').classList.contains('open'));
-$('nav').onclick = () => toggleMenu(false);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
-
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-if (!motion.matches && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries=>{
-    for (const entry of entries) if(entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    }
-  },{rootMargin:'0px 0px -5%'});
-  document.querySelectorAll('.split, #timeline article, #projects .wrap, footer .wrap').forEach(el=>{
-    el.classList.add('reveal');
-    observer.observe(el);
-  });
-  const scene = $('#home .scene');
-  const rocket = $('.launch');
-  function parallax() {
-    if (motion.matches) return;
-    scene.style.translate = '0 '+Math.min(scrollY,innerHeight)*0.16+'px';
-    const offset = Math.max(0,Math.min(1,rocket.getBoundingClientRect().top/innerHeight));
-    rocket.style.translate = (-offset*48)+'px '+(offset*36)+'px';
-  }
-  window.addEventListener('scroll',parallax,{passive:true});
-  parallax();
+$('#menu').onclick=()=>menu(!$('nav').classList.contains('open'));
+$('nav').onclick=()=>menu(false);
+document.onkeydown=e=>{if(e.key==='Escape')menu(false)};
+const links=[...document.querySelectorAll('nav a')];
+function highlight(){
+  const current=innerHeight+scrollY>=document.documentElement.scrollHeight-2
+    ? links.at(-1) : links.filter(a=>$(a.hash).getBoundingClientRect().top<=150).at(-1);
+  links.forEach(a=>a.classList.toggle('current',a===current));
+}
+addEventListener('scroll',highlight,{passive:true});
+highlight();
+if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('arrive');observer.unobserve(e.target)}
+  }));
+  document.querySelectorAll('section,footer').forEach(el=>observer.observe(el));
 }
